@@ -2,6 +2,11 @@ import re
 from imputegap.tools import utils
 from imputegap.recovery.downstream import Downstream
 from imputegap.recovery.evaluation import Evaluation
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torch.utils.data import DataLoader, TensorDataset
+import numpy as np
 
 not_optimized = ["knn", "interpolation", "iterative_svd", "grouse", "dynammo", "rosl", "soft_impute", "spirit", "svt",
                  "tkcm", "deep_mvi", "brits", "mpin", "pristi", "bay_otide", "bit_graph", "gain", "grin", "hkmf_t",
@@ -445,6 +450,9 @@ class Imputation:
                 self.recov_data = mean_impute(self.incomp_data, params)
 
                 return self
+            
+
+
 
         class MinImpute(BaseImputer):
             """
@@ -1727,8 +1735,38 @@ class Imputation:
         HKMF_T :
             Imputation method using Hankel Matrix Factorization to recover from blackouts in tagged time series.
         """
+                ### newly added class 
+        class TimesNet(BaseImputer):
+            def __init__(self, incomp_data, params=None, logs=True, verbose=True):
+                # The timesnet function expects data in shape (T, C) = (time_steps, features)
+                # Do NOT transpose - keep the original data shape
+                self.incomp_data = incomp_data
+                super().__init__(self.incomp_data)
+                # Store the optional arguments as instance attributes manually
+                # Set seq_len to the actual number of time steps from the data
+                self.params = params or {
+                    'epochs': 100,  # Increased from 200 for better convergence
+                    'lr': 0.01,
+                    'seq_len': incomp_data.shape[0],  # T (time steps)
+                    'e_layers': 1,
+                    'd_model': 12,
+                    'd_ff': 4,
+                    'top_k': 1,
+                    'num_kernels': 1,
+                    'dropout': 0.01,
+                }
+                self.logs = logs
+                self.verbose = verbose
+                self.algorithm = "timesnet"
 
-
+            def impute(self, params=None, user_def=True, tr_ratio=0.9):
+                from imputegap.algorithms.timesnet import timesnet
+                # Use provided params if given, otherwise use instance params
+                if params:
+                    self.params.update(params)
+                self.recov_data = timesnet(self.incomp_data, self.params)
+                return self.recov_data
+            ### newly added class 
         class MRNN(BaseImputer):
             """
             MRNN class to impute missing values using Multi-directional Recurrent Neural Networks (MRNN).

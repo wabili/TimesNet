@@ -175,7 +175,13 @@ RAYTUNE_PARAMS = {
         "method": tune.choice(["nearest", "spline", "polynomial", "linear"]),
         "poly_order": tune.grid_search([2, 10, 1])
     },
-
+    # TimeNet added - start
+    "timesnet": {
+        "epochs": tune.choice([5, 10, 20]),
+        "lr": tune.loguniform(1e-4, 1e-2),
+        "d_model": tune.choice([32, 64, 128]),
+    },
+    # TimeNet added - end
     "trmf": {
         "lags": tune.grid_search([[], [1, 2, 3], [1, 5, 10]]),  # Different lag configurations
         "K": tune.choice([-1, 5, 10, 20]),  # Latent dimensions

@@ -471,6 +471,10 @@ def config_impute_algorithm(incomp_data, algorithm, verbose=True):
     # 1st generation
     if alg == "cdrec":
         imputer = Imputation.MatrixCompletion.CDRec(incomp_data)
+    # Timesnet is added - start
+    elif alg == "timesnet":
+        imputer = Imputation.DeepLearning.TimesNet(incomp_data)
+    # Timesnet is added - end
     elif alg == "stmvl":
         imputer = Imputation.PatternSearch.STMVL(incomp_data)
     elif alg == "iim":
@@ -1735,7 +1739,8 @@ def list_of_algorithms():
         "HKMF_T",
         "BitGraph",
         "NuwaTS",
-        "GPT4TS"
+        "GPT4TS",
+        "TimesNet"
     ])
 
 def list_of_patterns():
@@ -1864,6 +1869,7 @@ def list_of_algorithms_with_families():
         "DeepLearning.BayOTIDE",
         "DeepLearning.HKMF_T",
         "DeepLearning.BitGraph",
+        "DeepLearning.TimesNet",
         "LLMs.NuwaTS",
         "LLMs.GPT4TS"
     ])

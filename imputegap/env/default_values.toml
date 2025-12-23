@@ -414,3 +414,16 @@ featureemb = 8
 target_strategy = "hybrid"
 use_guide = true
 mask_sensor = []
+
+[timesnet]
+epochs = 10
+lr = 0.001
+seq_len = 96  # Adjust based on typical data length
+e_layers = 2
+d_model = 64
+d_ff = 64
+top_k = 5
+num_kernels = 6
+dropout = 0.05
+embed = "fixed"
+freq = ""

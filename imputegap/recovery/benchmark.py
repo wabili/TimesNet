@@ -939,10 +939,7 @@ class Benchmark:
 
                                 if not self._benchmark_exception(dataset, algorithm, pattern, x):
                                     if utils.check_family("DeepLearning", algorithm) or utils.check_family("LLMs", algorithm):
-                                        if x > round(1-dl_ratio, 2):
-                                            algo.recov_data = incomp_data
-                                        else:
-                                            algo.impute(params=opti_params, tr_ratio=dl_ratio)
+                                        algo.impute(params=opti_params, tr_ratio=dl_ratio)
                                     else:
                                         algo.impute(params=opti_params)
                                 else:
